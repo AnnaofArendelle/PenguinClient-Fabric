@@ -1,3 +1,4 @@
+import java.io.ByteArrayOutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -20,15 +21,29 @@ repositories {
 }
 
 // Minecraft 26.x 起原版不再混淆，Yarn / 官方映射均已停止发布，但 Loom 仍要求
-// mappings 配置非空。这里在配置阶段生成一个三命名空间的空 tiny v2 存根，
+// mappings 配置非空。这里生成一个三命名空间的空 tiny v2 存根，
 // 使 remapJar / remapSourcesJar 成为恒等变换。
+//
+// 注意：Loom 在**配置阶段**就要解析 mappings 依赖，所以存根必须在此刻已存在，
+// 无法改写成普通的 Gradle task（task 属于执行阶段，太晚）。
+// 折中做法是让写入幂等且字节确定（固定 entry 时间戳）：内容未变则不落盘，
+// 因此重复配置不产生副作用，也不会打乱 up-to-date 检查。
 // 放在 .gradle/ 下：该目录已被 .gitignore 忽略，且不会被 `clean` 任务删除。
 val mappingsStub: File = rootDir.resolve(".gradle/mappings-stub.jar")
-mappingsStub.parentFile.mkdirs()
-ZipOutputStream(mappingsStub.outputStream().buffered()).use { zos ->
-    zos.putNextEntry(ZipEntry("mappings/mappings.tiny"))
-    zos.write("tiny\t2\t0\tofficial\tintermediary\tnamed\n".toByteArray())
-    zos.closeEntry()
+run {
+    val expected = ByteArrayOutputStream().apply {
+        ZipOutputStream(this).use { zos ->
+            // 固定时间戳（1980-01-01），保证每次生成的字节完全一致
+            zos.putNextEntry(ZipEntry("mappings/mappings.tiny").apply { time = 315532800000L })
+            zos.write("tiny\t2\t0\tofficial\tintermediary\tnamed\n".toByteArray())
+            zos.closeEntry()
+        }
+    }.toByteArray()
+
+    if (!mappingsStub.isFile || !mappingsStub.readBytes().contentEquals(expected)) {
+        mappingsStub.parentFile.mkdirs()
+        mappingsStub.writeBytes(expected)
+    }
 }
 
 dependencies {
