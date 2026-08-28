@@ -1,6 +1,6 @@
 plugins {
-    kotlin("jvm") version "2.3.21"
-    id("fabric-loom") version "1.17-SNAPSHOT"
+    kotlin("jvm") version "2.4.10"
+    id("fabric-loom") version "1.18.0-alpha.16"
     id("maven-publish")
 }
 
@@ -19,13 +19,13 @@ repositories {
 
 dependencies {
     // Minecraft & Fabric
-    minecraft("com.mojang:minecraft:1.20.1")
-    mappings("net.fabricmc:yarn:1.20.1+build.10:v2")
-    modImplementation("net.fabricmc:fabric-loader:0.16.9")
-    modImplementation("net.fabricmc.fabric-api:fabric-api:0.92.9+1.20.1")
+    minecraft("com.mojang:minecraft:1.21.11")
+    mappings("net.fabricmc:yarn:1.21.11+build.6:v2")
+    modImplementation("net.fabricmc:fabric-loader:0.19.3")
+    modImplementation("net.fabricmc.fabric-api:fabric-api:0.141.6+1.21.11")
 
     // Fabric Language Kotlin
-    modImplementation("net.fabricmc:fabric-language-kotlin:1.13.11+kotlin.2.3.21")
+    modImplementation("net.fabricmc:fabric-language-kotlin:1.13.13+kotlin.2.4.10")
 
     // Gson for config
     include(implementation("com.google.code.gson:gson:2.10.1")!!)
